@@ -1,0 +1,35 @@
+{
+  "name": "repo-documentary",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "pnpm run \"/^check:/\"",
+    "check:types": "next typegen && tsc --noEmit",
+    "check:lint": "eslint --max-warnings 0",
+    "check:test": "vitest run"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": "24.x"
+  }
+}
