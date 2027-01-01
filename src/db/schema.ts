@@ -55,6 +55,8 @@ export const films = pgTable(
     }),
     headSha: text("head_sha").notNull(),
     pipelineVersion: integer("pipeline_version").notNull(),
+    // All commits up to the head, including any older than the film covers.
+    totalCommits: integer("total_commits"),
     status: filmStatus("status").notNull().default("queued"),
     // Items finished in the current stage, such as commits fetched.
     progressDone: integer("progress_done").notNull().default(0),
@@ -92,8 +94,42 @@ export const commits = pgTable(
     deletions: integer("deletions").notNull(),
     isMerge: boolean("is_merge").notNull(),
     isBot: boolean("is_bot").notNull(),
+    // Tells authors apart within this repository, without saying who they are.
+    authorKey: text("author_key").notNull(),
   },
   (table) => [unique().on(table.repoId, table.sha)],
+);
+
+// The exact history a film tells, newest first. Commits alone are not enough:
+// later films and force-pushes leave other commits in the same repository.
+export const filmCommits = pgTable(
+  "film_commits",
+  {
+    filmId: uuid("film_id")
+      .notNull()
+      .references(() => films.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    commitId: reference("commit_id").references(() => commits.id),
+  },
+  (table) => [
+    primaryKey({ columns: [table.filmId, table.position] }),
+    unique().on(table.filmId, table.commitId),
+  ],
+);
+
+export const releases = pgTable(
+  "releases",
+  {
+    filmId: uuid("film_id")
+      .notNull()
+      .references(() => films.id, { onDelete: "cascade" }),
+    tag: text("tag").notNull(),
+    committedAt: moment("committed_at").notNull(),
+    // Only known for tags that also have a GitHub release.
+    title: text("title"),
+    isPrerelease: boolean("is_prerelease"),
+  },
+  (table) => [primaryKey({ columns: [table.filmId, table.tag] })],
 );
 
 export const eras = pgTable(

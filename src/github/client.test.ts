@@ -4,6 +4,7 @@ import {
   GitHubError,
   GitHubNotFoundError,
   GitHubRateLimitError,
+  GitHubUnavailableError,
   queryGitHub,
 } from "@/github/client";
 import { fakeGitHub, type FakeResponse } from "../../tests/fakes/github";
@@ -120,9 +121,16 @@ describe("failures", () => {
     expect(String(error)).not.toContain("test-github-token");
   });
 
-  test("a network failure becomes a GitHub error", async () => {
-    fakeGitHub();
+  test.each<[string, FakeResponse[]]>([
+    ["a network failure", []],
+    ["a gateway error", [{ status: 502, body: "<html>" }]],
+    [
+      "a query timeout",
+      [{ body: { errors: [{ message: "This may be the result of a timeout" }] } }],
+    ],
+  ])("%s is worth trying again", async (_name, responses) => {
+    fakeGitHub(...responses);
 
-    await expect(ask()).rejects.toBeInstanceOf(GitHubError);
+    await expect(ask()).rejects.toBeInstanceOf(GitHubUnavailableError);
   });
 });

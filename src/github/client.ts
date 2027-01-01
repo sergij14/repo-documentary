@@ -15,6 +15,11 @@ export class GitHubNotFoundError extends GitHubError {
   override name = "GitHubNotFoundError";
 }
 
+/** A timeout or outage. The same request, or a smaller one, can work later. */
+export class GitHubUnavailableError extends GitHubError {
+  override name = "GitHubUnavailableError";
+}
+
 export class GitHubRateLimitError extends GitHubError {
   override name = "GitHubRateLimitError";
 
@@ -43,6 +48,11 @@ export async function queryGitHub<T>(
 
   if (isRateLimited(response, body)) {
     throw new GitHubRateLimitError(retryTime(response.headers));
+  }
+  if (response.status >= 500 || body?.errors.some(isTimeout)) {
+    throw new GitHubUnavailableError(
+      `GitHub could not answer in time (status ${response.status}).`,
+    );
   }
   if (!response.ok || body === null) {
     throw new GitHubError(`GitHub answered with status ${response.status}.`);
@@ -76,7 +86,7 @@ async function send(query: string, variables: Record<string, unknown>) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (cause) {
-    throw new GitHubError("GitHub could not be reached.", { cause });
+    throw new GitHubUnavailableError("GitHub could not be reached.", { cause });
   }
 }
 
@@ -84,6 +94,10 @@ async function send(query: string, variables: Record<string, unknown>) {
 async function readBody(response: Response): Promise<GitHubResponse | null> {
   const json: unknown = await response.json().catch(() => null);
   return responseSchema.safeParse(json).data ?? null;
+}
+
+function isTimeout({ message }: { message: string }) {
+  return /timeout|timed out|something went wrong/i.test(message);
 }
 
 function isRateLimited({ status, headers }: Response, body: GitHubResponse | null) {

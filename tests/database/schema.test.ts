@@ -76,6 +76,7 @@ async function addCommit(tx: Transaction, repoId: number) {
         deletions: 0,
         isMerge: false,
         isBot: false,
+        authorKey: "test",
       })
       .returning(),
   );

@@ -1,5 +1,9 @@
 import { attachDatabasePool } from "@vercel/functions";
-import { drizzle } from "drizzle-orm/node-postgres";
+import {
+  drizzle,
+  type NodePgQueryResultHKT,
+} from "drizzle-orm/node-postgres";
+import type { PgDatabase } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import { parseEnv } from "@/env";
 
@@ -19,3 +23,6 @@ pool.on("error", (error) => {
 attachDatabasePool(pool);
 
 export const db = drizzle(pool);
+
+/** Either `db` or an open transaction. */
+export type Database = PgDatabase<NodePgQueryResultHKT>;
