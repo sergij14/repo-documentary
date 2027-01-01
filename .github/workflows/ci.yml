@@ -25,4 +25,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm build
+      # The same command Vercel runs, against the test database.
+      - run: pnpm db:migrate && pnpm build
+        env:
+          DATABASE_URL: postgres://test:test@127.0.0.1:54329/test
+          DATABASE_URL_UNPOOLED: postgres://test:test@127.0.0.1:54329/test
