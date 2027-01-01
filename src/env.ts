@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  GITHUB_TOKEN: z.string().min(1),
 });
 
 export function parseEnv(source: Record<string, string | undefined>) {
