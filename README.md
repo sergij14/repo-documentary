@@ -6,10 +6,14 @@ Paste a public GitHub repository and watch its history as a short film: eras, tu
 
 ## Development
 
-Requires Node.js 24 and pnpm.
+Requires Node.js 24, pnpm and Docker. Docker runs a throwaway Postgres for the tests.
 
 ```sh
 pnpm install
-pnpm dev     # start the app
-pnpm check   # types, lint and tests
+cp .env.example .env.local   # then fill in the values
+pnpm db:migrate              # apply database migrations
+pnpm dev                     # start the app
+pnpm check                   # types, lint, unit and integration tests
 ```
+
+After changing `src/db/schema.ts`, run `pnpm db:generate` to create a migration.

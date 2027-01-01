@@ -9,18 +9,26 @@
     "check": "pnpm run \"/^check:/\"",
     "check:types": "next typegen && tsc --noEmit",
     "check:lint": "eslint --max-warnings 0",
-    "check:test": "vitest run"
+    "check:test": "pnpm test:db && vitest run",
+    "test:db": "docker compose up -d --wait",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env.local src/db/migrate.mts"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
+    "pg": "^8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
