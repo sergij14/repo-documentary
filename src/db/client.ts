@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { parseEnv } from "@/env";
@@ -13,5 +14,8 @@ const pool = new Pool({
 pool.on("error", (error) => {
   console.error("Idle database connection closed", error.message);
 });
+
+// Lets Vercel close idle connections before it suspends this instance.
+attachDatabasePool(pool);
 
 export const db = drizzle(pool);
