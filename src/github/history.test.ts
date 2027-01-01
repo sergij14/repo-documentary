@@ -45,6 +45,7 @@ describe("commits", () => {
           subject: "Commit 9",
           additions: 9,
           deletions: 1,
+          changedFiles: 1,
           isMerge: false,
           isBot: false,
           authorKey: expect.stringMatching(/^[0-9a-f]{32}$/),

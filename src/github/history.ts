@@ -40,6 +40,7 @@ const COMMITS_QUERY = `
               message
               additions
               deletions
+              changedFilesIfAvailable
               parents { totalCount }
               author { name email user { databaseId login } }
             }
@@ -56,6 +57,7 @@ const commitNodeSchema = z.object({
   message: z.string(),
   additions: z.number().int(),
   deletions: z.number().int(),
+  changedFilesIfAvailable: z.number().int().nullable(),
   parents: z.object({ totalCount: z.number().int() }),
   author: z
     .object({
@@ -145,6 +147,7 @@ function toCommit(githubId: number, node: z.infer<typeof commitNodeSchema>) {
     subject: firstLine(node.message),
     additions: node.additions,
     deletions: node.deletions,
+    changedFiles: node.changedFilesIfAvailable,
     isMerge: node.parents.totalCount > 1,
     isBot: isKnownBot(author),
     authorKey: createAuthorKey(githubId, author),

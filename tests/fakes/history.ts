@@ -16,6 +16,7 @@ export function commitNode(n: number, overrides: CommitOverrides = {}) {
     message: `Commit ${n}\n\nDetails`,
     additions: n,
     deletions: 1,
+    changedFilesIfAvailable: 1,
     parents: { totalCount: 1 },
     author: { name: "Ada", email: "ada@example.com", user: null },
     ...overrides,

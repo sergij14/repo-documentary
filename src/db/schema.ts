@@ -92,6 +92,8 @@ export const commits = pgTable(
     subject: text("subject").notNull(),
     additions: integer("additions").notNull(),
     deletions: integer("deletions").notNull(),
+    // GitHub does not always know this for very large commits.
+    changedFiles: integer("changed_files"),
     isMerge: boolean("is_merge").notNull(),
     isBot: boolean("is_bot").notNull(),
     // Tells authors apart within this repository, without saying who they are.
