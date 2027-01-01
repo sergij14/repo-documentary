@@ -158,7 +158,11 @@ function parseVersion(tag: string) {
 
   return {
     isPrerelease: suffix !== undefined,
-    isMajor: Number(major) > 0 && Number(minor) === 0 && Number(patch) === 0,
+    isMajor:
+      suffix === undefined &&
+      Number(major) > 0 &&
+      Number(minor) === 0 &&
+      Number(patch) === 0,
   };
 }
 

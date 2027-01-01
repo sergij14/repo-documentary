@@ -136,7 +136,7 @@ test("releases are in order, with prereleases and major versions marked", () => 
     ["nightly", false, false],
     ["v3.0.0", true, false],
     ["0.1.0", false, false],
-    ["v1.0.0-final", false, true],
+    ["v1.0.0-final", false, false],
     ["v1.0.0", false, true],
     ["pkg@1.1.0", false, false],
     ["v2.0.0-rc.1", true, false],
