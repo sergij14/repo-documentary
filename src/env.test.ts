@@ -5,9 +5,20 @@ test("accepts complete settings", () => {
   const env = {
     DATABASE_URL: "postgresql://user:pass@host/db?sslmode=require",
     GITHUB_TOKEN: "token",
+    ANTHROPIC_API_KEY: "key",
   };
 
   expect(parseEnv(env)).toEqual(env);
+});
+
+test.each([undefined, ""])("works without a key for narration (%j)", (key) => {
+  const env = {
+    DATABASE_URL: "postgres://host/db",
+    GITHUB_TOKEN: "token",
+    ANTHROPIC_API_KEY: key,
+  };
+
+  expect(parseEnv(env).ANTHROPIC_API_KEY).toBeNull();
 });
 
 test("names every missing variable", () => {

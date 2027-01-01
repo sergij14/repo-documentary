@@ -15,7 +15,9 @@
     "db:migrate": "node --env-file-if-exists=.env.local src/db/migrate.mts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "4.0.129",
     "@vercel/functions": "^4.0.10",
+    "ai": "7.1.23",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "pg": "^8.23.1",

@@ -71,7 +71,8 @@ export function computeSignals(history: History): Signals {
   };
 }
 
-function selectActivity(newestFirst: HistoryCommit[]) {
+/** What counts as activity, oldest first: no bots and no merge commits. */
+export function selectActivity(newestFirst: HistoryCommit[]) {
   const oldestFirst = newestFirst
     .toReversed()
     .sort((a, b) => a.committedAt.getTime() - b.committedAt.getTime());
