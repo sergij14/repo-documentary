@@ -14,6 +14,10 @@ export async function findFilmByName(
       name: repos.name,
       status: films.status,
       error: films.error,
+      progressDone: films.progressDone,
+      progressTotal: films.progressTotal,
+      // No progress for this long means a crash, or a wait that GitHub asked for.
+      isStalled: sql<boolean>`${films.updatedAt} < now() - interval '5 minutes'`,
     })
     .from(films)
     .innerJoin(repos, eq(repos.id, films.repoId))
