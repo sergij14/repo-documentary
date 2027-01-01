@@ -71,7 +71,11 @@ test("stores history page by page, newest first", () =>
     expect(await storedShas(tx, filmId)).toEqual([4, 3, 2].map(shaOf));
     expect(String(fetchMock.mock.calls[1]?.[1]?.body)).toContain('"cursor":"p2"');
     const [film] = await tx.select().from(films).where(eq(films.id, filmId));
-    expect(film?.totalCommits).toBe(3);
+    expect(film).toMatchObject({
+      totalCommits: 3,
+      progressDone: 3,
+      progressTotal: 3,
+    });
   }));
 
 test("repeating a page changes nothing", () =>

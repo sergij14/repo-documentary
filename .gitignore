@@ -37,6 +37,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local workflow runs and generated workflow routes
+/.workflow-data/
+/src/app/.well-known/workflow/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -44,3 +48,4 @@ next-env.d.ts
 # local agent instructions
 /CLAUDE.md
 /AGENTS.md
+/.swc

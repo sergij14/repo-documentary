@@ -40,7 +40,11 @@ export async function storeCommitPage(
   await database.transaction(async (tx) => {
     await tx
       .update(films)
-      .set({ totalCommits: page.totalCommits })
+      .set({
+        totalCommits: page.totalCommits,
+        progressDone: stored + page.commits.length,
+        progressTotal: Math.min(page.totalCommits, MAX_COMMITS),
+      })
       .where(eq(films.id, filmId));
     await saveCommits(tx, { ...film, filmId }, stored, page.commits);
   });

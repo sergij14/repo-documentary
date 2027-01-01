@@ -5,6 +5,7 @@ import { films, repos } from "@/db/schema";
 import { findOrCreateFilm } from "@/films/create-film";
 import { shaOf } from "../fakes/history";
 import { rolledBack } from "./rolled-back";
+import { withTemporaryRepository } from "./temporary-repository";
 
 const repository = {
   githubId: -200,
@@ -18,26 +19,17 @@ afterAll(async () => {
   await db.$client.end();
 });
 
-/** Only for tests that need several connections, which cannot share a rollback. */
-async function removeTestRepository(githubId: number) {
-  if (githubId >= 0) throw new Error("Only made-up repositories may be removed.");
-  await db.delete(repos).where(eq(repos.githubId, githubId));
-}
-
 test("simultaneous requests create one film", async () => {
-  const shared = { ...repository, githubId: -201 };
-  await removeTestRepository(shared.githubId);
-
-  try {
+  await withTemporaryRepository(-201, async (githubId) => {
     const results = await Promise.all(
-      Array.from({ length: 10 }, () => findOrCreateFilm(db, shared)),
+      Array.from({ length: 10 }, () =>
+        findOrCreateFilm(db, { ...repository, githubId }),
+      ),
     );
 
     expect(new Set(results.map((film) => film.id)).size).toBe(1);
     expect(results.filter((film) => film.isNew)).toHaveLength(1);
-  } finally {
-    await removeTestRepository(shared.githubId);
-  }
+  });
 });
 
 test("a known commit opens the existing film, a new commit starts another", () =>
