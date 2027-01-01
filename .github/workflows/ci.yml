@@ -12,6 +12,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# No database and no build here: there is only production, and Vercel builds every push.
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -25,8 +26,3 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      # The same command Vercel runs, against the test database.
-      - run: pnpm db:migrate && pnpm build
-        env:
-          DATABASE_URL: postgres://test:test@127.0.0.1:54329/test
-          DATABASE_URL_UNPOOLED: postgres://test:test@127.0.0.1:54329/test

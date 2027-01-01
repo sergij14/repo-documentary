@@ -9,8 +9,8 @@
     "check": "pnpm run \"/^check:/\"",
     "check:types": "next typegen && tsc --noEmit",
     "check:lint": "eslint --max-warnings 0",
-    "check:test": "pnpm test:db && vitest run",
-    "test:db": "docker compose up -d --wait",
+    "check:test": "vitest run --project unit",
+    "test:db": "vitest run --project database",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env.local src/db/migrate.mts"
   },

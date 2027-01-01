@@ -1,7 +1,7 @@
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 
-// Fixed on purpose: tests wipe tables, so they must never read a real database URL.
-const TEST_DATABASE_URL = "postgres://test:test@127.0.0.1:54329/test";
+const GITHUB_TOKEN = "test-github-token";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -12,19 +12,17 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["src/**/*.test.{ts,tsx}"],
+          // An address that cannot exist, so unit tests never reach the database.
+          env: { DATABASE_URL: "postgres://unit-tests.invalid/none", GITHUB_TOKEN },
         },
       },
       {
+        // Uses the production database. Every test must go through `rolledBack`.
         extends: true,
         test: {
-          name: "integration",
-          include: ["tests/integration/**/*.test.ts"],
-          env: { DATABASE_URL: TEST_DATABASE_URL },
-          provide: { databaseUrl: TEST_DATABASE_URL },
-          globalSetup: ["tests/integration/global-setup.ts"],
-          setupFiles: ["tests/integration/setup.ts"],
-          // Test files share one database.
-          fileParallelism: false,
+          name: "database",
+          include: ["tests/database/**/*.test.ts"],
+          env: { ...loadEnv("", process.cwd(), "DATABASE_"), GITHUB_TOKEN },
         },
       },
     ],
