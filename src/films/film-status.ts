@@ -9,10 +9,11 @@ export async function enterStage(
   database: Database,
   filmId: string,
   status: Stage,
+  progressTotal: number | null = null,
 ) {
   await database
     .update(films)
-    .set({ status, error: null, progressDone: 0, progressTotal: null })
+    .set({ status, error: null, progressDone: 0, progressTotal })
     .where(eq(films.id, filmId));
 }
 

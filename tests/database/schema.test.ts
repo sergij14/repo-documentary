@@ -13,6 +13,7 @@ import {
   scenes,
   visitorUsage,
 } from "@/db/schema";
+import { madeUpFacts } from "../fakes/made-up-era";
 import {
   expectPostgresError,
   rolledBack,
@@ -92,7 +93,7 @@ async function addEra(tx: Transaction, filmId: string) {
         startsAt: START,
         endsAt: START,
         kind: "beginning",
-        facts: { commitCount: 1 },
+        facts: madeUpFacts(),
       })
       .returning(),
   );

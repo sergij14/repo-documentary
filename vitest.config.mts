@@ -22,6 +22,8 @@ export default defineConfig({
         test: {
           name: "database",
           include: ["tests/database/**/*.test.ts"],
+          // Every query travels to the database and back, and a film needs many.
+          testTimeout: 30_000,
           env: { ...loadEnv("", process.cwd(), "DATABASE_"), GITHUB_TOKEN },
         },
       },

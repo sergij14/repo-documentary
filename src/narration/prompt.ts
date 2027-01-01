@@ -35,7 +35,7 @@ export const FILM_INSTRUCTIONS = `You write the title and the closing line of a 
 ${VOICE}
 
 Write:
-- a film title: 2 to 7 words, without numbers, about this history in particular
+- a film title: 2 to 7 words, without numbers. Name something that only this history has, such as a feature, a tool or a large change from its scenes. Do not use the words "quiet", "long", "history" or "story".
 - a closing line: 1 sentence of at most 30 words, which leaves the repository as the last era leaves it
 
 Rules:
@@ -93,6 +93,21 @@ export function describeFilm({ scenes, isTruncated }: FilmStory) {
   ];
 }
 
+/** The draft can repeat text by strangers, so it is marked as data as well. */
+export function addFeedback(prompt: string, draft: unknown, problems: string[]) {
+  return `${prompt}
+
+Your previous answer was rejected:
+<draft>
+${escapeTags(JSON.stringify(draft))}
+</draft>
+
+Problems:
+${problems.map((problem) => `- ${escapeTags(problem)}`).join("\n")}
+
+Write a complete new answer without these problems.`;
+}
+
 export function placeOf(index: number, count: number): EraPlace {
   if (count === 1) return "only";
   if (index === 0) return "first";
@@ -107,8 +122,9 @@ export function cleanSubject(subject: string) {
 
 /** Keeps text by strangers on one line and inside the data tags. */
 function quote(text: string) {
-  return JSON.stringify(text.slice(0, MAX_SUBJECT_LENGTH)).replace(
-    /[<>]/g,
-    (sign) => (sign === "<" ? "\\u003c" : "\\u003e"),
-  );
+  return escapeTags(JSON.stringify(text.slice(0, MAX_SUBJECT_LENGTH)));
+}
+
+function escapeTags(text: string) {
+  return text.replaceAll("<", "\\u003c").replaceAll(">", "\\u003e");
 }

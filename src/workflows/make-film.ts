@@ -1,6 +1,9 @@
+import { APICallError } from "ai";
 import { FatalError, RetryableError } from "workflow";
 import { db } from "@/db/client";
+import { parseEnv } from "@/env";
 import { enterStage, failFilm } from "@/films/film-status";
+import { narrateEra, narrateFilm } from "@/films/narrate";
 import { storeEras } from "@/films/store-eras";
 import {
   type CommitPagePosition,
@@ -14,12 +17,15 @@ import {
   GitHubRateLimitError,
   GitHubUnavailableError,
 } from "@/github/client";
+import { askModel, connectToModel } from "@/narration/model";
+import { type Ask, askNobody } from "@/narration/write";
 
 // Each step costs workflow events, so one step fetches as many pages as fit.
 // Vercel stops a step after five minutes, which leaves plenty of room.
 const STEP_BUDGET_MS = 60_000;
 const GITHUB_RETRIES = 8;
 const OUTAGE_WAIT_MS = 30_000;
+const MODEL_RETRIES = 2;
 
 const UNKNOWN_FAILURE =
   "Something went wrong while making this film. Request it again to retry.";
@@ -31,7 +37,12 @@ export async function makeFilm(filmId: string) {
     let position: CommitPagePosition | null = await beginFetching(filmId);
     while (position) position = await fetchCommits(filmId, position);
     await fetchReleases(filmId);
-    await findEras(filmId);
+    const eraCount = await findEras(filmId);
+    await beginNarrating(filmId, eraCount);
+    await Promise.all(
+      Array.from({ length: eraCount }, (_, position) => narrate(filmId, position)),
+    );
+    await narrate(filmId, "film");
     await finish(filmId);
   } catch (error) {
     await recordFailure(
@@ -80,7 +91,56 @@ fetchReleases.maxRetries = GITHUB_RETRIES;
 export async function findEras(filmId: string) {
   "use step";
   await enterStage(db, filmId, "analysing");
-  await storeEras(db, filmId);
+  return storeEras(db, filmId);
+}
+
+export async function beginNarrating(filmId: string, eraCount: number) {
+  "use step";
+  await enterStage(db, filmId, "narrating", eraCount);
+}
+
+/** One era, or the title and closing line of the film. */
+type NarrationPart = number | "film";
+
+/** A film never fails because the model does. */
+async function narrate(filmId: string, part: NarrationPart) {
+  try {
+    await narrateWithModel(filmId, part);
+  } catch {
+    await narrateFromTemplate(filmId, part);
+  }
+}
+
+export async function narrateWithModel(filmId: string, part: NarrationPart) {
+  "use step";
+  try {
+    await writePart(filmId, part, createAsk());
+  } catch (error) {
+    console.error("Narration failed", error instanceof Error ? error.message : error);
+    if (APICallError.isInstance(error) && !error.isRetryable) {
+      throw new FatalError(error.message);
+    }
+    throw error;
+  }
+}
+narrateWithModel.maxRetries = MODEL_RETRIES;
+
+export async function narrateFromTemplate(filmId: string, part: NarrationPart) {
+  "use step";
+  await writePart(filmId, part, askNobody);
+}
+
+function writePart(filmId: string, part: NarrationPart, ask: Ask) {
+  return part === "film"
+    ? narrateFilm(db, filmId, ask)
+    : narrateEra(db, filmId, part, ask);
+}
+
+function createAsk(): Ask {
+  const { ANTHROPIC_API_KEY } = parseEnv(process.env);
+  if (!ANTHROPIC_API_KEY) return askNobody;
+  const model = connectToModel(ANTHROPIC_API_KEY);
+  return async (question) => (await askModel(model, question)).output;
 }
 
 export async function finish(filmId: string) {

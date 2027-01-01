@@ -15,6 +15,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { Era } from "@/history/eras";
 
 const id = () =>
   bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity();
@@ -144,8 +145,8 @@ export const eras = pgTable(
     position: integer("position").notNull(),
     startsAt: moment("starts_at").notNull(),
     endsAt: moment("ends_at").notNull(),
-    kind: text("kind").notNull(),
-    facts: jsonb("facts").notNull(),
+    kind: text("kind").$type<Era["kind"]>().notNull(),
+    facts: jsonb("facts").$type<Era["facts"]>().notNull(),
   },
   (table) => [unique().on(table.filmId, table.position)],
 );

@@ -6,7 +6,7 @@ export type FakeResponse = {
   body: unknown;
 };
 
-/** Replaces the network. Each request gets the next response, in order. */
+/** Replaces the network. Each request gets the next response, in order. Requests to the model fail. */
 export function fakeGitHub(...responses: FakeResponse[]) {
   const fetchMock = vi.fn<typeof fetch>();
   for (const { status = 200, headers, body } of responses) {
